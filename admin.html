@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — All Yono Games</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #131b33;
+      --card-2: #1a2444;
+      --text: #eef2ff;
+      --muted: #9aa7cc;
+      --accent: #7c5cff;
+      --accent-2: #38bdf8;
+      --danger: #ef4444;
+      --ok: #22c55e;
+      --border: rgba(255,255,255,0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    h1, h2, h3 { margin: 0 0 12px; }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    label { display: block; font-size: 0.88rem; color: var(--muted); margin: 10px 0 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 1rem;
+    }
+    textarea { min-height: 84px; resize: vertical; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .row > * { flex: 1 1 180px; }
+    .checks { display: flex; gap: 16px; flex-wrap: wrap; margin: 12px 0; }
+    .checks label { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--text); }
+    .checks input { width: auto; }
+    button {
+      padding: 11px 16px;
+      border: 0;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+    }
+    button.secondary { background: var(--card-2); border: 1px solid var(--border); }
+    button.danger { background: var(--danger); }
+    .msg {
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      display: none;
+      font-size: 0.92rem;
+    }
+    .msg.ok { display: block; background: rgba(34,197,94,0.16); border: 1px solid var(--ok); }
+    .msg.err { display: block; background: rgba(239,68,68,0.16); border: 1px solid var(--danger); }
+    .game-item {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .game-left { display: flex; gap: 12px; align-items: center; }
+    .thumb { width: 54px; height: 54px; border-radius: 12px; object-fit: cover; background: #0b1020; }
+    .hidden { display: none; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card top-bar">
+      <div>
+        <h1>All Yono Games — Admin</h1>
+        <div class="muted" id="adminStatus">Not signed in</div>
+      </div>
+      <div class="row" style="flex:0 0 auto;">
+        <a href="./index.html" style="text-decoration:none;"><button type="button" class="secondary">View Site</button></a>
+        <button type="button" id="logoutBtn" class="secondary hidden">Sign Out</button>
+      </div>
+    </div>
+
+    <div id="msgBox" class="msg"></div>
+
+    <!-- Login Card -->
+    <div class="card" id="loginCard">
+      <h2>Admin Login</h2>
+      <form id="loginForm">
+        <label for="email">Email</label>
+        <input id="email" type="email" required autocomplete="email" />
+        <label for="password">Password</label>
+        <input id="password" type="password" required autocomplete="current-password" />
+        <div style="margin-top:14px;">
+          <button type="submit">Sign In</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="hidden">
+      <!-- Category Manager -->
+      <div class="card">
+        <h2>Categories</h2>
+        <form id="categoryForm" class="row">
+          <input id="catName" type="text" placeholder="New category name (e.g. Teen Patti)" required />
+          <button type="submit" style="flex:0 0 auto;">Add Category</button>
+        </form>
+      </div>
+
+      <!-- Add / Edit Game -->
+      <div class="card">
+        <h2 id="formTitle">Add New Game</h2>
+        <form id="gameForm">
+          <input type="hidden" id="gameId" />
+          <div class="row">
+            <div>
+              <label for="title">Game Title *</label>
+              <input id="title" type="text" required />
+            </div>
+            <div>
+              <label for="slug">Slug (URL-friendly) *</label>
+              <input id="slug" type="text" placeholder="auto-generated if blank" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label for="categoryId">Category</label>
+              <select id="categoryId"></select>
+            </div>
+            <div>
+              <label for="version">Version</label>
+              <input id="version" type="text" placeholder="e.g. 1.2.0" />
+            </div>
+            <div>
+              <label for="fileSize">File Size</label>
+              <input id="fileSize" type="text" placeholder="e.g. 48 MB" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label for="bonusText">Welcome Bonus Text</label>
+              <input id="bonusText" type="text" placeholder="e.g. Up to ₹500 bonus" />
+            </div>
+            <div>
+              <label for="minWithdrawal">Min Withdrawal</label>
+              <input id="minWithdrawal" type="text" placeholder="e.g. ₹100" />
+            </div>
+          </div>
+
+          <label for="downloadUrl">Official Download / Play URL</label>
+          <input id="downloadUrl" type="url" placeholder="https://..." />
+
+          <label for="shortDesc">Short Description</label>
+          <input id="shortDesc" type="text" />
+
+          <label for="fullDesc">Full Description</label>
+          <textarea id="fullDesc"></textarea>
+
+          <div class="row">
+            <div>
+              <label for="iconFile">Game Icon (PNG/JPG/WEBP, max 2 MB)</label>
+              <input id="iconFile" type="file" accept="image/png,image/jpeg,image/webp" />
+              <input id="iconUrl" type="hidden" />
+            </div>
+            <div>
+              <label for="shotFiles">Screenshots (optional, multiple)</label>
+              <input id="shotFiles" type="file" accept="image/png,image/jpeg,image/webp" multiple />
+              <input id="screenshotsJson" type="hidden" />
+            </div>
+          </div>
+
+          <div class="checks">
+            <label><input id="isFeatured" type="checkbox" /> Featured</label>
+            <label><input id="isPublished" type="checkbox" checked /> Published (visible on site)</label>
+          </div>
+
+          <div class="row">
+            <button type="submit" id="saveGameBtn">Save Game</button>
+            <button type="button" id="resetFormBtn" class="secondary">Clear / Cancel Edit</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Existing Games -->
+      <div class="card">
+        <h2>Games List</h2>
+        <div id="gamesList" class="muted">Loading...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://rsoaxviteqaebiejsnoc.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_nhozIzU8VeFKqmZdJoTWSQ_g8RMyb5f';
+    const BUCKET = 'game-assets';
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const msgBox = document.getElementById('msgBox');
+    const loginCard = document.getElementById('loginCard');
+    const dashboard = document.getElementById('dashboard');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const adminStatus = document.getElementById('adminStatus');
+
+    let categoriesCache = [];
+    let gamesCache = [];
+
+    function showMsg(text, type = 'ok') {
+      msgBox.textContent = text;
+      msgBox.className = `msg ${type}`;
+    }
+
+    function slugify(str) {
+      return str.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    }
+
+    async function uploadImage(file, folder) {
+      const ext = (file.name.split('.').pop() || 'png').toLowerCase();
+      const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error } = await sb.storage.from(BUCKET).upload(path, file, { upsert: false });
+      if (error) throw error;
+      const { data } = sb.storage.from(BUCKET).getPublicUrl(path);
+      return data.publicUrl;
+    }
+
+    async function checkAdmin(user) {
+      if (!user) return false;
+      const { data, error } = await sb
+        .from('admin_users')
+        .select('user_id')
+        .eq('user_id', user.id)
+        .maybeSingle();
+      return !error && !!data;
+    }
+
+    async function refreshSession() {
+      const { data: { session } } = await sb.auth.getSession();
+      const user = session?.user || null;
+
+      if (!user) {
+        loginCard.classList.remove('hidden');
+        dashboard.classList.add('hidden');
+        logoutBtn.classList.add('hidden');
+        adminStatus.textContent = 'Not signed in';
+        return;
+      }
+
+      const isAdmin = await checkAdmin(user);
+      if (!isAdmin) {
+        await sb.auth.signOut();
+        showMsg('This account is not listed in admin_users.', 'err');
+        return;
+      }
+
+      loginCard.classList.add('hidden');
+      dashboard.classList.remove('hidden');
+      logoutBtn.classList.remove('hidden');
+      adminStatus.textContent = `Signed in as ${user.email}`;
+      await Promise.all([loadCategories(), loadGames()]);
+    }
+
+    async function loadCategories() {
+      const { data, error } = await sb.from('categories').select('*').order('sort_order', { ascending: true });
+      if (error) return showMsg(error.message, 'err');
+      categoriesCache = data || [];
+      const select = document.getElementById('categoryId');
+      select.innerHTML = '<option value="">-- Uncategorized --</option>' +
+        categoriesCache.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+    }
+
+    async function loadGames() {
+      const { data, error } = await sb.from('games').select('*').order('created_at', { ascending: false });
+      if (error) return showMsg(error.message, 'err');
+      gamesCache = data || [];
+      const container = document.getElementById('gamesList');
+      if (!gamesCache.length) {
+        container.innerHTML = '<p class="muted">No games yet. Add your first one above.</p>';
+        return;
+      }
+      container.innerHTML = gamesCache.map(g => `
+        <div class="game-item">
+          <div class="game-left">
+            <img class="thumb" src="${g.icon_url || ''}" alt="" onerror="this.style.opacity=0.2" />
+            <div>
+              <strong>${g.title}</strong>
+              <div class="muted">${g.is_published ? 'Published' : 'Draft'} ${g.is_featured ? '• Featured' : ''} • ${g.version || 'v1.0'}</div>
+            </div>
+          </div>
+          <div class="row" style="flex:0 0 auto;">
+            <button type="button" class="secondary" onclick="editGame('${g.id}')">Edit</button>
+            <button type="button" class="danger" onclick="deleteGame('${g.id}')">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.editGame = function(id) {
+      const g = gamesCache.find(item => item.id === id);
+      if (!g) return;
+      document.getElementById('formTitle').textContent = 'Edit Game';
+      document.getElementById('gameId').value = g.id;
+      document.getElementById('title').value = g.title || '';
+      document.getElementById('slug').value = g.slug || '';
+      document.getElementById('categoryId').value = g.category_id || '';
+      document.getElementById('version').value = g.version || '';
+      document.getElementById('fileSize').value = g.file_size || '';
+      document.getElementById('bonusText').value = g.bonus_text || '';
+      document.getElementById('minWithdrawal').value = g.min_withdrawal || '';
+      document.getElementById('downloadUrl').value = g.download_url || '';
+      document.getElementById('shortDesc').value = g.short_description || '';
+      document.getElementById('fullDesc').value = g.full_description || '';
+      document.getElementById('iconUrl').value = g.icon_url || '';
+      document.getElementById('screenshotsJson').value = JSON.stringify(g.screenshots || []);
+      document.getElementById('isFeatured').checked = !!g.is_featured;
+      document.getElementById('isPublished').checked = !!g.is_published;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.deleteGame = async function(id) {
+      if (!confirm('Delete this game permanently?')) return;
+      const { error } = await sb.from('games').delete().eq('id', id);
+      if (error) return showMsg(error.message, 'err');
+      showMsg('Game deleted.');
+      await loadGames();
+    };
+
+    function resetForm() {
+      document.getElementById('formTitle').textContent = 'Add New Game';
+      document.getElementById('gameForm').reset();
+      document.getElementById('gameId').value = '';
+      document.getElementById('iconUrl').value = '';
+      document.getElementById('screenshotsJson').value = '[]';
+      document.getElementById('isPublished').checked = true;
+    }
+
+    document.getElementById('resetFormBtn').addEventListener('click', resetForm);
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return showMsg(error.message, 'err');
+      showMsg('Logged in.');
+      await refreshSession();
+    });
+
+    logoutBtn.addEventListener('click', async () => {
+      await sb.auth.signOut();
+      await refreshSession();
+    });
+
+    document.getElementById('categoryForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('catName').value.trim();
+      if (!name) return;
+      const slug = slugify(name);
+      const { error } = await sb.from('categories').insert({ name, slug, sort_order: categoriesCache.length + 1 });
+      if (error) return showMsg(error.message, 'err');
+      document.getElementById('catName').value = '';
+      showMsg('Category added.');
+      await loadCategories();
+    });
+
+    document.getElementById('gameForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const id = document.getElementById('gameId').value || null;
+        const title = document.getElementById('title').value.trim();
+        const slug = slugify(document.getElementById('slug').value || title);
+
+        let iconUrl = document.getElementById('iconUrl').value || null;
+        const iconFile = document.getElementById('iconFile').files[0];
+        if (iconFile) iconUrl = await uploadImage(iconFile, 'icons');
+
+        let screenshots = [];
+        try { screenshots = JSON.parse(document.getElementById('screenshotsJson').value || '[]'); } catch {}
+        const shotFiles = Array.from(document.getElementById('shotFiles').files || []);
+        for (const f of shotFiles) {
+          screenshots.push(await uploadImage(f, 'screenshots'));
+        }
+
+        const payload = {
+          title,
+          slug,
+          category_id: document.getElementById('categoryId').value || null,
+          version: document.getElementById('version').value.trim() || null,
+          file_size: document.getElementById('fileSize').value.trim() || null,
+          bonus_text: document.getElementById('bonusText').value.trim() || null,
+          min_withdrawal: document.getElementById('minWithdrawal').value.trim() || null,
+          download_url: document.getElementById('downloadUrl').value.trim() || null,
+          short_description: document.getElementById('shortDesc').value.trim() || null,
+          full_description: document.getElementById('fullDesc').value.trim() || null,
+          icon_url: iconUrl,
+          screenshots,
+          is_featured: document.getElementById('isFeatured').checked,
+          is_published: document.getElementById('isPublished').checked,
+          updated_at: new Date().toISOString()
+        };
+
+        const res = id
+          ? await sb.from('games').update(payload).eq('id', id)
+          : await sb.from('games').insert(payload);
+
+        if (res.error) throw res.error;
+        showMsg(id ? 'Game updated.' : 'Game added.');
+        resetForm();
+        await loadGames();
+      } catch (err) {
+        showMsg(err.message || 'Failed to save game.', 'err');
+      }
+    });
+
+    sb.auth.onAuthStateChange(() => refreshSession());
+    refreshSession();
+  </script>
+</body>
+</html>
