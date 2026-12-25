@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090b18">
+<title>All Yono Games — Discover Games</title>
+<style>
+:root{--bg:#090b18;--panel:#11152a;--panel2:#171c35;--text:#f5f6ff;--muted:#9ba3c3;--purple:#8b5cf6;--blue:#42a5ff;--line:#272d4b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% -10%,#29205b 0,transparent 35%),radial-gradient(ellipse at 100% 10%,#102d50 0,transparent 30%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+a{color:inherit;text-decoration:none}.wrap{width:min(1160px,92%);margin:auto}
+header{position:sticky;top:0;z-index:5;background:#090b18dc;backdrop-filter:blur(18px);border-bottom:1px solid #ffffff12}
+.nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.logo{display:flex;align-items:center;gap:11px;font-weight:850;letter-spacing:-.6px;font-size:19px}.logo-mark{width:39px;height:39px;border-radius:13px;background:linear-gradient(135deg,var(--purple),var(--blue));display:grid;place-items:center;box-shadow:0 7px 25px #7654ee55;font-size:20px}
+nav{display:flex;gap:25px;color:var(--muted);font-size:14px}nav a:hover{color:white}.nav-cta{background:#ffffff12;border:1px solid #ffffff20;border-radius:12px;padding:10px 15px;font-size:13px}
+.hero{padding:76px 0 45px;text-align:center}.eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid #8b5cf655;background:#8b5cf615;color:#c6b4ff;border-radius:99px;padding:8px 13px;font-size:12px;font-weight:700;letter-spacing:.5px}
+h1{font-size:clamp(38px,6vw,68px);line-height:1.04;letter-spacing:-2.7px;margin:22px auto 16px;max-width:850px}h1 span{background:linear-gradient(90deg,#b69aff,#66c7ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:610px;margin:0 auto;color:var(--muted);font-size:16px;line-height:1.7}
+.search{margin:30px auto 0;max-width:610px;display:flex;gap:10px;background:#ffffff0b;border:1px solid #ffffff20;border-radius:16px;padding:7px;box-shadow:0 15px 55px #0005}
+.search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;padding:0 12px;font-size:14px}.search input::placeholder{color:#7f88a8}.search button,.primary{border:0;border-radius:11px;padding:13px 19px;background:linear-gradient(110deg,var(--purple),#477eea);color:white;font-weight:750;cursor:pointer}
+.stats{display:flex;justify-content:center;gap:45px;margin-top:35px}.stat strong{display:block;font-size:20px}.stat small{color:var(--muted);font-size:12px}
+section{padding:34px 0}.section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:20px}.section-head h2{font-size:25px;letter-spacing:-.8px;margin:0}.section-head p{color:var(--muted);margin:6px 0 0;font-size:13px}
+.pills{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:22px}.pill{border:1px solid var(--line);background:#ffffff08;color:#aeb6d3;border-radius:99px;padding:9px 14px;font-size:12px;cursor:pointer}.pill.active,.pill:hover{background:#8b5cf625;border-color:#8b5cf6;color:#d8caff}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.game{background:linear-gradient(145deg,#171c35,#101428);border:1px solid #ffffff12;border-radius:19px;padding:17px;transition:.2s;min-width:0}.game:hover{transform:translateY(-4px);border-color:#8b5cf677;box-shadow:0 15px 35px #0004}.game-top{display:flex;align-items:center;gap:13px}.app-icon{width:58px;height:58px;border-radius:17px;display:grid;place-items:center;font-size:27px;background:linear-gradient(135deg,#5039a7,#236c9c);flex-shrink:0}.app-icon.pink{background:linear-gradient(135deg,#a33b83,#6036a6)}.app-icon.green{background:linear-gradient(135deg,#168b70,#275a9f)}.app-icon.orange{background:linear-gradient(135deg,#b75c28,#8e3e79)}
+.game h3{font-size:15px;margin:0 0 5px}.meta{color:var(--muted);font-size:11px}.tag{margin-left:auto;border:1px solid #ffffff18;border-radius:99px;padding:5px 8px;color:#c7b8ff;font-size:10px;white-space:nowrap}
+.game p{font-size:12px;line-height:1.6;color:#aab1cc;margin:14px 0 16px;min-height:38px}.game-bottom{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #ffffff12;padding-top:13px}.category{color:#8993b6;font-size:11px}.details{font-size:12px;font-weight:700;color:#bdaaff}
+.empty{display:none;text-align:center;color:var(--muted);padding:35px;border:1px dashed var(--line);border-radius:16px}
+.notice{border:1px solid #ffffff17;background:linear-gradient(110deg,#171b36,#12182c);border-radius:20px;padding:25px;display:flex;align-items:center;justify-content:space-between;gap:20px}.notice h3{margin:0 0 7px;font-size:18px}.notice p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+footer{margin-top:45px;border-top:1px solid #ffffff12;padding:28px 0 38px;color:#828ba9;font-size:12px}.footer-row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.modal{display:none;position:fixed;inset:0;background:#000b;z-index:10;place-items:center;padding:20px}.modal.show{display:grid}.modal-box{max-width:480px;width:100%;background:#151a31;border:1px solid #ffffff25;border-radius:22px;padding:25px;box-shadow:0 25px 80px #0009}.modal-box h2{margin:0 0 8px}.modal-box p{color:var(--muted);font-size:14px;line-height:1.7}.close{float:right;background:#ffffff12;border:0;color:white;border-radius:9px;padding:7px 10px;cursor:pointer}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}nav{gap:13px}.hero{padding-top:58px}}
+@media(max-width:560px){nav{display:none}.nav{height:66px}.hero{padding:48px 0 30px}h1{letter-spacing:-1.5px}.stats{gap:22px}.grid{grid-template-columns:1fr}.section-head{align-items:start;flex-direction:column}.notice{align-items:flex-start;flex-direction:column}.search button{padding:12px}.game p{min-height:0}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+<a class="logo" href="#"><span class="logo-mark">✦</span> ALL YONO GAMES</a>
+<nav><a href="#home">Home</a><a href="#games">Explore Games</a><a href="#about">About</a></nav>
+<a class="nav-cta" href="#games">Explore library ↗</a>
+</div></header>
+<main>
+<div class="wrap" id="home">
+<div class="hero">
+<div class="eyebrow">✧ YOUR GAME DISCOVERY HUB</div>
+<h1>Discover your next <span>favourite game.</span></h1>
+<p>Explore a curated directory of mobile games and apps. Find useful information, browse categories and discover something new.</p>
+<div class="search"><input id="searchInput" type="search" placeholder="Search games or categories..." aria-label="Search games"><button id="searchBtn">Search</button></div>
+<div class="stats"><div class="stat"><strong id="gameCount">06</strong><small>Listed titles</small></div><div class="stat"><strong>04</strong><small>Categories</small></div><div class="stat"><strong>24/7</strong><small>Explore anytime</small></div></div>
+</div>
+<section id="games">
+<div class="section-head"><div><h2>Explore games</h2><p>Browse the latest additions to our directory.</p></div><span class="meta">DEMO DIRECTORY</span></div>
+<div class="pills" id="filters">
+<button class="pill active" data-filter="All">All games</button><button class="pill" data-filter="Casual">Casual</button><button class="pill" data-filter="Puzzle">Puzzle</button><button class="pill" data-filter="Arcade">Arcade</button><button class="pill" data-filter="Strategy">Strategy</button>
+</div>
+<div class="grid" id="gameGrid">
+<article class="game" data-name="Neon Dash" data-category="Arcade"><div class="game-top"><div class="app-icon">⚡</div><div><h3>Neon Dash</h3><div class="meta">Mobile game · Arcade</div></div><span class="tag">Featured</span></div><p>A fast-paced reflex challenge set in a vibrant neon world.</p><div class="game-bottom"><span class="category">Arcade</span><a href="#" class="details" data-detail="Neon Dash">View details ↗</a></div></article>
+<article class="game" data-name="Mystic Tiles" data-category="Puzzle"><div class="game-top"><div class="app-icon pink">🔮</div><div><h3>Mystic Tiles</h3><div class="meta">Mobile game · Puzzle</div></div></div><p>Match patterns, solve clever puzzles and unlock new levels.</p><div class="game-bottom"><span class="category">Puzzle</span><a href="#" class="details" data-detail="Mystic Tiles">View details ↗</a></div></article>
+<article class="game" data-name="Pocket Garden" data-category="Casual"><div class="game-top"><div class="app-icon green">🌱</div><div><h3>Pocket Garden</h3><div class="meta">Mobile game · Casual</div></div></div><p>Build a peaceful little garden with relaxing daily challenges.</p><div class="game-bottom"><span class="category">Casual</span><a href="#" class="details" data-detail="Pocket Garden">View details ↗</a></div></article>
+<article class="game" data-name="Skyline Run" data-category="Arcade"><div class="game-top"><div class="app-icon orange">🏃</div><div><h3>Skyline Run</h3><div class="meta">Mobile game · Arcade</div></div></div><p>Race across rooftops, avoid obstacles and beat your best score.</p><div class="game-bottom"><span class="category">Arcade</span><a href="#" class="details" data-detail="Skyline Run">View details ↗</a></div></article>
+<article class="game" data-name="Kingdom Tactics" data-category="Strategy"><div class="game-top"><div class="app-icon">♜</div><div><h3>Kingdom Tactics</h3><div class="meta">Mobile game · Strategy</div></div></div><p>Plan your moves, manage resources and grow your kingdom.</p><div class="game-bottom"><span class="category">Strategy</span><a href="#" class="details" data-detail="Kingdom Tactics">View details ↗</a></div></article>
+<article class="game" data-name="Color Pop" data-category="Puzzle"><div class="game-top"><div class="app-icon pink">🎨</div><div><h3>Color Pop</h3><div class="meta">Mobile game · Puzzle</div></div></div><p>A bright and simple colour puzzle for quick play sessions.</p><div class="game-bottom"><span class="category">Puzzle</span><a href="#" class="details" data-detail="Color Pop">View details ↗</a></div></article>
+</div>
+<div class="empty" id="empty">No games found. Try another search.</div>
+</section>
+<section id="about"><div class="notice"><div><h3>A clearer way to discover games.</h3><p>All Yono Games is a discovery directory. Check each app's official source, permissions, age rating and terms before installing or using it.</p></div><a class="nav-cta" href="#games">Browse directory ↑</a></div></section>
+</div>
+</main>
+<footer><div class="wrap footer-row"><span>© <span id="year"></span> All Yono Games. All rights reserved.</span><span>Independent directory · Not affiliated with listed developers.</span></div></footer>
+<div class="modal" id="modal"><div class="modal-box"><button class="close" id="closeModal">✕</button><div class="app-icon" id="modalIcon">✦</div><h2 id="modalTitle">Game details</h2><p id="modalText"></p><p><strong>Note:</strong> This is sample content for the website prototype. Replace it with verified app information and official links before publishing.</p></div></div>
+<script>
+const cards=[...document.querySelectorAll('.game')], search=document.getElementById('searchInput'), empty=document.getElementById('empty');
+let active='All';
+function filter(){let q=search.value.toLowerCase().trim(),shown=0;cards.forEach(c=>{let ok=(active==='All'||c.dataset.category===active)&&(c.dataset.name.toLowerCase().includes(q)||c.dataset.category.toLowerCase().includes(q));c.style.display=ok?'block':'none';if(ok)shown++});empty.style.display=shown?'none':'block'}
+document.getElementById('filters').addEventListener('click',e=>{let b=e.target.closest('button[data-filter]');if(!b)return;document.querySelectorAll('.pill').forEach(x=>x.classList.toggle('active',x===b));active=b.dataset.filter;filter()});
+search.addEventListener('input',filter);document.getElementById('searchBtn').addEventListener('click',filter);
+const descriptions={'Neon Dash':'A fast-paced reflex challenge set in a vibrant neon world.','Mystic Tiles':'Match patterns, solve clever puzzles and unlock new levels.','Pocket Garden':'Build a peaceful little garden with relaxing daily challenges.','Skyline Run':'Race across rooftops, avoid obstacles and beat your best score.','Kingdom Tactics':'Plan your moves, manage resources and grow your kingdom.','Color Pop':'A bright and simple colour puzzle for quick play sessions.'};
+document.querySelectorAll('[data-detail]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();let n=a.dataset.detail;document.getElementById('modalTitle').textContent=n;document.getElementById('modalText').textContent=descriptions[n];document.getElementById('modal').classList.add('show')}));
+function close(){document.getElementById('modal').classList.remove('show')}document.getElementById('closeModal').onclick=close;document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
+document.getElementById('year').textContent=new Date().getFullYear();document.getElementById('gameCount').textContent=String(cards.length).padStart(2,'0');
+</script>
+</body></html>
