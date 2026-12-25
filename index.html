@@ -3,230 +3,321 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#090b18">
-<title>All Yono Games — Discover Games</title>
+<meta name="theme-color" content="#0b1020">
+<title>All Yono Games — Mobile App & Game Directory</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#090b18;--panel:#11152a;--panel2:#171c35;--text:#f5f6ff;--muted:#9ba3c3;--purple:#8b5cf6;--blue:#42a5ff;--line:#272d4b}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% -10%,#29205b 0,transparent 35%),radial-gradient(ellipse at 100% 10%,#102d50 0,transparent 30%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-a{color:inherit;text-decoration:none}.wrap{width:min(1160px,92%);margin:auto}
-header{position:sticky;top:0;z-index:5;background:#090b18dc;backdrop-filter:blur(18px);border-bottom:1px solid #ffffff12}
-.nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}
-.logo{display:flex;align-items:center;gap:11px;font-weight:850;letter-spacing:-.6px;font-size:19px}.logo-mark{width:39px;height:39px;border-radius:13px;background:linear-gradient(135deg,var(--purple),var(--blue));display:grid;place-items:center;box-shadow:0 7px 25px #7654ee55;font-size:20px}
-nav{display:flex;gap:25px;color:var(--muted);font-size:14px}nav a:hover{color:white}.nav-cta{background:#ffffff12;border:1px solid #ffffff20;border-radius:12px;padding:10px 15px;font-size:13px}
-.hero{padding:76px 0 45px;text-align:center}.eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid #8b5cf655;background:#8b5cf615;color:#c6b4ff;border-radius:99px;padding:8px 13px;font-size:12px;font-weight:700;letter-spacing:.5px}
-h1{font-size:clamp(38px,6vw,68px);line-height:1.04;letter-spacing:-2.7px;margin:22px auto 16px;max-width:850px}h1 span{background:linear-gradient(90deg,#b69aff,#66c7ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p{max-width:610px;margin:0 auto;color:var(--muted);font-size:16px;line-height:1.7}
-.search{margin:30px auto 0;max-width:610px;display:flex;gap:10px;background:#ffffff0b;border:1px solid #ffffff20;border-radius:16px;padding:7px;box-shadow:0 15px 55px #0005}
-.search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;padding:0 12px;font-size:14px}.search input::placeholder{color:#7f88a8}.search button,.primary{border:0;border-radius:11px;padding:13px 19px;background:linear-gradient(110deg,var(--purple),#477eea);color:white;font-weight:750;cursor:pointer;display:inline-block}
-.stats{display:flex;justify-content:center;gap:45px;margin-top:35px}.stat strong{display:block;font-size:20px}.stat small{color:var(--muted);font-size:12px}
-section{padding:34px 0}.section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:20px}.section-head h2{font-size:25px;letter-spacing:-.8px;margin:0}.section-head p{color:var(--muted);margin:6px 0 0;font-size:13px}
-.pills{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:22px}.pill{border:1px solid var(--line);background:#ffffff08;color:#aeb6d3;border-radius:99px;padding:9px 14px;font-size:12px;cursor:pointer}.pill.active,.pill:hover{background:#8b5cf625;border-color:#8b5cf6;color:#d8caff}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.game{background:linear-gradient(145deg,#171c35,#101428);border:1px solid #ffffff12;border-radius:19px;padding:17px;transition:.2s;min-width:0}.game:hover{transform:translateY(-4px);border-color:#8b5cf677;box-shadow:0 15px 35px #0004}.game-top{display:flex;align-items:center;gap:13px}.app-icon{width:58px;height:58px;border-radius:17px;display:grid;place-items:center;font-size:27px;background:linear-gradient(135deg,#5039a7,#236c9c);flex-shrink:0;overflow:hidden}.app-icon img{width:100%;height:100%;object-fit:cover;display:block}
-.game h3{font-size:15px;margin:0 0 5px}.meta{color:var(--muted);font-size:11px}.tag{margin-left:auto;border:1px solid #ffffff18;border-radius:99px;padding:5px 8px;color:#c7b8ff;font-size:10px;white-space:nowrap}
-.game p{font-size:12px;line-height:1.6;color:#aab1cc;margin:14px 0 16px;min-height:38px}.game-bottom{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #ffffff12;padding-top:13px}.category{color:#8993b6;font-size:11px}.details{font-size:12px;font-weight:700;color:#bdaaff;cursor:pointer}
-.empty{display:none;text-align:center;color:var(--muted);padding:35px;border:1px dashed var(--line);border-radius:16px}
-.notice{border:1px solid #ffffff17;background:linear-gradient(110deg,#171b36,#12182c);border-radius:20px;padding:25px;display:flex;align-items:center;justify-content:space-between;gap:20px}.notice h3{margin:0 0 7px;font-size:18px}.notice p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
-footer{margin-top:45px;border-top:1px solid #ffffff12;padding:28px 0 38px;color:#828ba9;font-size:12px}.footer-row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
-.modal{display:none;position:fixed;inset:0;background:#000b;z-index:10;place-items:center;padding:20px}.modal.show{display:grid}.modal-box{max-width:480px;width:100%;background:#151a31;border:1px solid #ffffff25;border-radius:22px;padding:25px;box-shadow:0 25px 80px #0009}.modal-box h2{margin:12px 0 8px}.modal-box p{color:var(--muted);font-size:14px;line-height:1.7}.close{float:right;background:#ffffff12;border:0;color:white;border-radius:9px;padding:7px 10px;cursor:pointer}.modal-meta{font-size:12px;color:#c7b8ff;margin:8px 0 14px}
-@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}nav{gap:13px}.hero{padding-top:58px}}
-@media(max-width:560px){nav{display:none}.nav{height:66px}.hero{padding:48px 0 30px}h1{letter-spacing:-1.5px}.stats{gap:22px}.grid{grid-template-columns:1fr}.section-head{align-items:start;flex-direction:column}.notice{align-items:flex-start;flex-direction:column}.search button{padding:12px}.game p{min-height:0}}
+:root{
+  --bg:#0b1020;--panel:#121932;--panel2:#182242;--text:#f5f7ff;--muted:#9aa7cc;
+  --accent:#7c5cff;--accent2:#38bdf8;--ok:#22c55e;--line:rgba(255,255,255,.11)
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 20% 0%,rgba(124,92,255,.18),transparent 38%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(920px,94%);margin:0 auto}
+header{position:sticky;top:0;z-index:20;background:rgba(11,16,32,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px}
+.brand-badge{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent2));font-weight:900}
+.links{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.links a:hover,.links button:hover{color:#fff}
+.links button{background:none;border:0;color:var(--muted);font-size:13px;padding:0;cursor:pointer}
+.hero{padding:18px 0 10px}
+.hero-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.hero h1{margin:0 0 6px;font-size:clamp(22px,4vw,30px)}
+.hero p{margin:0 0 12px;color:var(--muted);font-size:13px;line-height:1.5}
+.search-row{display:flex;gap:8px}
+.search-row input{flex:1;min-width:0;padding:11px 12px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:14px;outline:0}
+.btn{border:0;border-radius:10px;padding:10px 14px;font-weight:700;font-size:13px;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 0 6px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.pill{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:8px 13px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.pill.active{background:rgba(124,92,255,.22);border-color:var(--accent);color:#fff}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0 12px;color:var(--muted);font-size:12px;flex-wrap:wrap}
+.list{display:flex;flex-direction:column;gap:10px}
+.row-item{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 12px}
+.rank{width:24px;text-align:center;font-weight:800;font-size:12px;color:var(--muted);flex-shrink:0}
+.icon{width:54px;height:54px;border-radius:13px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;display:grid;place-items:center;flex-shrink:0;font-size:22px}
+.icon img{width:100%;height:100%;object-fit:cover;display:block}
+.info{flex:1;min-width:0}
+.title-line{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.title{font-weight:800;font-size:15px}
+.badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(34,197,94,.16);color:#86efac;border:1px solid rgba(34,197,94,.35)}
+.specs{margin-top:4px;font-size:12px;color:var(--muted);line-height:1.45}
+.specs strong{color:#e2e8ff;font-weight:600}
+.actions{display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+.actions .btn{padding:8px 12px;font-size:12px}
+.actions .details-link{font-size:11px;color:var(--muted);text-align:center;cursor:pointer}
+.empty{display:none;text-align:center;padding:28px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);margin-top:10px}
+.info-section{margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.info-section h2{margin:0 0 8px;font-size:17px}
+.info-section p,.info-section li{color:var(--muted);font-size:13px;line-height:1.6}
+.info-section ul{margin:6px 0 0;padding-left:18px}
+footer{margin:24px 0 36px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:50;place-items:center;padding:16px}
+.modal.show{display:grid}
+.modal-card{width:min(480px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.modal-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.modal-card h3{margin:0;font-size:19px}
+.modal-card p{color:var(--muted);font-size:13px;line-height:1.6;margin:10px 0}
+@media(max-width:540px){
+  .row-item{align-items:flex-start}
+  .actions{width:100%;flex-direction:row;margin-top:6px}
+  .actions .btn{flex:1}
+  .row-item{flex-wrap:wrap}
+}
 </style>
 </head>
 <body>
-<header><div class="wrap nav">
-<a class="logo" href="#"><span class="logo-mark">✦</span> ALL YONO GAMES</a>
-<nav><a href="#home">Home</a><a href="#games">Explore Games</a><a href="#about">About</a></nav>
-<a class="nav-cta" href="#games">Explore library ↗</a>
-</div></header>
-<main>
-<div class="wrap" id="home">
-<div class="hero">
-<div class="eyebrow">✧ YOUR GAME DISCOVERY HUB</div>
-<h1>Discover your next <span>favourite game.</span></h1>
-<p>Explore a curated directory of mobile games and apps. Find useful information, browse categories and discover something new.</p>
-<div class="search"><input id="searchInput" type="search" placeholder="Search games or categories..." aria-label="Search games"><button id="searchBtn" type="button">Search</button></div>
-<div class="stats">
-  <div class="stat"><strong id="gameCount">00</strong><small>Listed titles</small></div>
-  <div class="stat"><strong id="categoryCount">00</strong><small>Categories</small></div>
-  <div class="stat"><strong>24/7</strong><small>Explore anytime</small></div>
-</div>
-</div>
-<section id="games">
-<div class="section-head"><div><h2>Explore games</h2><p id="directorySub">Loading live games from directory...</p></div><span class="meta" id="directoryBadge">LIVE</span></div>
-<div class="pills" id="filters"><button class="pill active" data-filter="All">All games</button></div>
-<div class="grid" id="gameGrid"></div>
-<div class="empty" id="empty">No games found. Try another search.</div>
-</section>
-<section id="about"><div class="notice"><div><h3>A clearer way to discover games.</h3><p>All Yono Games is a discovery directory. Check each app's official source, permissions, age rating and terms before installing or using it.</p></div><a class="nav-cta" href="#games">Browse directory ↑</a></div></section>
-</div>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top"><span class="brand-badge">Y</span><span>All Yono Games</span></a>
+    <nav class="links">
+      <a href="#top">Home</a>
+      <button type="button" data-doc="about">About</button>
+      <button type="button" data-doc="contact">Contact</button>
+      <button type="button" data-doc="disclaimer">Disclaimer</button>
+      <a href="./admin.html">Admin</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+  <section class="hero">
+    <div class="hero-card">
+      <h1>All Yono Games Directory</h1>
+      <p>Mobile game &amp; app listings with sign-up bonus details, minimum withdrawal info, and official links.</p>
+      <div class="search-row">
+        <input id="searchInput" type="search" placeholder="Search app name, bonus, or category..." aria-label="Search games">
+        <button class="btn" id="searchBtn" type="button">Search</button>
+      </div>
+      <div class="tabs" id="modeTabs">
+        <button class="pill active" data-mode="all" type="button">All Apps</button>
+        <button class="pill" data-mode="featured" type="button">New / Featured</button>
+      </div>
+      <div class="tabs" id="categoryTabs">
+        <button class="pill active" data-cat="All" type="button">All Categories</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="bar">
+    <span id="statusText">Loading directory from Supabase...</span>
+    <span id="countText">0 titles</span>
+  </div>
+
+  <section class="list" id="gameList"></section>
+  <div class="empty" id="emptyBox">No matching apps found.</div>
+
+  <section class="info-section" id="guide">
+    <h2>Quick Guide &amp; Safety Check</h2>
+    <ul>
+      <li>Verify the app name, developer, and permissions before installing on Android.</li>
+      <li>Check minimum withdrawal rules and bonus terms inside each app before depositing.</li>
+      <li>Play responsibly and follow local laws and 18+ age restrictions where applicable.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>© <span id="year"></span> All Yono Games</span>
+    <span>
+      <a href="#" data-doc="disclaimer">Disclaimer</a> ·
+      <a href="#" data-doc="about">About</a> ·
+      <a href="#" data-doc="contact">Contact</a>
+    </span>
+  </footer>
 </main>
-<footer><div class="wrap footer-row"><span>© <span id="year"></span> All Yono Games. All rights reserved.</span><span>Independent directory · Not affiliated with listed developers.</span></div></footer>
+
 <div class="modal" id="modal">
-  <div class="modal-box">
-    <button class="close" id="closeModal" type="button">✕</button>
-    <div class="app-icon" id="modalIcon">✦</div>
-    <h2 id="modalTitle">Game details</h2>
-    <div class="modal-meta" id="modalMeta"></div>
-    <p id="modalText"></p>
-    <div id="modalAction" style="margin-top:16px;"></div>
+  <div class="modal-card">
+    <div class="modal-top">
+      <h3 id="modalTitle">Details</h3>
+      <button class="btn ghost" id="closeModal" type="button">Close</button>
+    </div>
+    <div id="modalBody"></div>
   </div>
 </div>
+
 <script>
 const SUPABASE_URL = 'https://rsoaxviteqaebiejsnoc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_nhozIzU8VeFKqmZdJoTWSQ_g8RMyb5f';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-const grid = document.getElementById('gameGrid');
-const filtersEl = document.getElementById('filters');
-const search = document.getElementById('searchInput');
-const empty = document.getElementById('empty');
+const listEl = document.getElementById('gameList');
+const catTabsEl = document.getElementById('categoryTabs');
+const searchEl = document.getElementById('searchInput');
+const emptyEl = document.getElementById('emptyBox');
+const statusEl = document.getElementById('statusText');
+const countEl = document.getElementById('countText');
 const modal = document.getElementById('modal');
 
-let active = 'All';
 let categories = [];
 let games = [];
+let mode = 'all';
+let activeCat = 'All';
 
-function esc(str) {
-  return String(str || '').replace(/[&<>"']/g, m => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[m]));
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
 }
 
-function renderIcon(game) {
-  if (game.icon_url) {
-    return `<img src="${esc(game.icon_url)}" alt="${esc(game.title)}" onerror="this.parentElement.textContent='🎮'">`;
+function iconHtml(g) {
+  if (g.icon_url) {
+    return `<img src="${esc(g.icon_url)}" alt="${esc(g.title)}" onerror="this.parentElement.textContent='🎮'">`;
   }
   return '🎮';
 }
 
-function renderFilters() {
+function renderCatTabs() {
   const names = categories.map(c => c.name);
-  filtersEl.innerHTML = ['All', ...names].map(name =>
-    `<button class="pill ${active === name ? 'active' : ''}" type="button" data-filter="${esc(name)}">${name === 'All' ? 'All games' : esc(name)}</button>`
+  catTabsEl.innerHTML = ['All', ...names].map(n =>
+    `<button class="pill ${activeCat === n ? 'active' : ''}" data-cat="${esc(n)}" type="button">${n === 'All' ? 'All Categories' : esc(n)}</button>`
   ).join('');
 }
 
-function filterAndRender() {
-  const q = search.value.toLowerCase().trim();
-  const catById = Object.fromEntries(categories.map(c => [c.id, c.name]));
+function renderList() {
+  const q = searchEl.value.toLowerCase().trim();
+  const catMap = Object.fromEntries(categories.map(c => [c.id, c.name]));
 
   const filtered = games.filter(g => {
-    const catName = catById[g.category_id] || 'Uncategorized';
-    const matchesCat = active === 'All' || catName === active;
-    const hay = `${g.title || ''} ${catName} ${g.short_description || ''} ${g.bonus_text || ''}`.toLowerCase();
-    return matchesCat && (!q || hay.includes(q));
+    if (mode === 'featured' && !g.is_featured) return false;
+    const catName = catMap[g.category_id] || 'Uncategorized';
+    if (activeCat !== 'All' && catName !== activeCat) return false;
+    const hay = `${g.title || ''} ${catName} ${g.bonus_text || ''} ${g.min_withdrawal || ''} ${g.short_description || ''}`.toLowerCase();
+    return !q || hay.includes(q);
   });
 
+  countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'title' : 'titles'}`;
+
   if (!filtered.length) {
-    grid.innerHTML = '';
-    empty.style.display = 'block';
+    listEl.innerHTML = '';
+    emptyEl.style.display = 'block';
     return;
   }
 
-  empty.style.display = 'none';
-  grid.innerHTML = filtered.map(g => {
-    const catName = catById[g.category_id] || 'Game';
-    const desc = g.short_description || g.bonus_text || 'Mobile game listing in All Yono Games directory.';
+  emptyEl.style.display = 'none';
+  listEl.innerHTML = filtered.map((g, idx) => {
+    const catName = catMap[g.category_id] || 'Game';
+    const bonus = g.bonus_text || 'Check in-app';
+    const minW = g.min_withdrawal || 'Check in-app';
     return `
-      <article class="game" data-id="${esc(g.id)}">
-        <div class="game-top">
-          <div class="app-icon">${renderIcon(g)}</div>
-          <div>
-            <h3>${esc(g.title)}</h3>
-            <div class="meta">${esc(catName)}${g.version ? ' · v' + esc(g.version) : ''}</div>
+      <article class="row-item">
+        <div class="rank">${idx + 1}</div>
+        <div class="icon">${iconHtml(g)}</div>
+        <div class="info">
+          <div class="title-line">
+            <span class="title">${esc(g.title)}</span>
+            ${g.is_featured ? '<span class="badge">NEW / FEATURED</span>' : ''}
           </div>
-          ${g.is_featured ? '<span class="tag">Featured</span>' : ''}
+          <div class="specs">
+            <strong>Bonus:</strong> ${esc(bonus)} · <strong>Min Withdraw:</strong> ${esc(minW)}<br>
+            <span>${esc(catName)}${g.version ? ' · v' + esc(g.version) : ''}${g.file_size ? ' · ' + esc(g.file_size) : ''}</span>
+          </div>
         </div>
-        <p>${esc(desc)}</p>
-        <div class="game-bottom">
-          <span class="category">${esc(g.bonus_text || catName)}</span>
-          <a href="#" class="details" data-id="${esc(g.id)}">View details ↗</a>
+        <div class="actions">
+          ${g.download_url ? `<a class="btn" href="${esc(g.download_url)}" target="_blank" rel="noopener noreferrer">Download</a>` : ''}
+          <span class="details-link" data-game-id="${esc(g.id)}">Details</span>
         </div>
       </article>
     `;
   }).join('');
 }
 
-function openModal(game) {
-  const catById = Object.fromEntries(categories.map(c => [c.id, c.name]));
-  const catName = catById[game.category_id] || 'Game';
-  const modalIcon = document.getElementById('modalIcon');
-  modalIcon.innerHTML = renderIcon(game);
-  document.getElementById('modalTitle').textContent = game.title || 'Game details';
-
-  const parts = [catName];
-  if (game.version) parts.push(`Version ${game.version}`);
-  if (game.file_size) parts.push(game.file_size);
-  if (game.bonus_text) parts.push(game.bonus_text);
-  if (game.min_withdrawal) parts.push(`Min withdrawal: ${game.min_withdrawal}`);
-  document.getElementById('modalMeta').textContent = parts.join(' · ');
-
-  document.getElementById('modalText').textContent =
-    game.full_description || game.short_description || 'No additional details provided.';
-
-  const action = document.getElementById('modalAction');
-  action.innerHTML = game.download_url
-    ? `<a class="primary" href="${esc(game.download_url)}" target="_blank" rel="noopener noreferrer">Open Official Link ↗</a>`
-    : '';
-
+function openGameModal(g) {
+  const catMap = Object.fromEntries(categories.map(c => [c.id, c.name]));
+  document.getElementById('modalTitle').textContent = g.title || 'Game Details';
+  document.getElementById('modalBody').innerHTML = `
+    <p><strong>Category:</strong> ${esc(catMap[g.category_id] || 'Game')}</p>
+    <p><strong>Sign-Up Bonus:</strong> ${esc(g.bonus_text || 'N/A')}</p>
+    <p><strong>Min Withdrawal:</strong> ${esc(g.min_withdrawal || 'N/A')}</p>
+    <p><strong>Version / Size:</strong> ${esc(g.version || '-')} / ${esc(g.file_size || '-')}</p>
+    <p>${esc(g.full_description || g.short_description || 'No extra notes.')}</p>
+    ${g.download_url ? `<p><a class="btn" href="${esc(g.download_url)}" target="_blank" rel="noopener noreferrer">Open Official Link ↗</a></p>` : ''}
+  `;
   modal.classList.add('show');
 }
 
-function closeModal() {
-  modal.classList.remove('show');
+function openDocModal(doc) {
+  const docs = {
+    about: {
+      title: 'About All Yono Games',
+      body: '<p>All Yono Games is a mobile directory listing games, bonuses, and basic details managed via Supabase.</p>'
+    },
+    contact: {
+      title: 'Contact',
+      body: '<p>For listing updates or takedown requests, reach out via your official support channel or update entries inside Admin.</p>'
+    },
+    disclaimer: {
+      title: 'Disclaimer',
+      body: '<p>Independent directory only. Verify official sources, permissions, 18+ age rules, and local regulations before installing or depositing.</p>'
+    }
+  };
+  const d = docs[doc] || docs.about;
+  document.getElementById('modalTitle').textContent = d.title;
+  document.getElementById('modalBody').innerHTML = d.body;
+  modal.classList.add('show');
 }
 
-filtersEl.addEventListener('click', e => {
-  const btn = e.target.closest('button[data-filter]');
+document.getElementById('modeTabs').addEventListener('click', e => {
+  const btn = e.target.closest('[data-mode]');
   if (!btn) return;
-  active = btn.dataset.filter;
-  renderFilters();
-  filterAndRender();
+  mode = btn.dataset.mode;
+  document.querySelectorAll('#modeTabs .pill').forEach(p => p.classList.toggle('active', p === btn));
+  renderList();
 });
 
-search.addEventListener('input', filterAndRender);
-document.getElementById('searchBtn').addEventListener('click', filterAndRender);
+catTabsEl.addEventListener('click', e => {
+  const btn = e.target.closest('[data-cat]');
+  if (!btn) return;
+  activeCat = btn.dataset.cat;
+  renderCatTabs();
+  renderList();
+});
 
-grid.addEventListener('click', e => {
-  const link = e.target.closest('[data-id]');
-  if (!link) return;
+searchEl.addEventListener('input', renderList);
+document.getElementById('searchBtn').addEventListener('click', renderList);
+
+listEl.addEventListener('click', e => {
+  const el = e.target.closest('[data-game-id]');
+  if (!el) return;
+  const g = games.find(x => String(x.id) === String(el.dataset.gameId));
+  if (g) openGameModal(g);
+});
+
+document.addEventListener('click', e => {
+  const d = e.target.closest('[data-doc]');
+  if (!d) return;
   e.preventDefault();
-  const game = games.find(item => String(item.id) === String(link.dataset.id));
-  if (game) openModal(game);
+  openDocModal(d.dataset.doc);
 });
 
-document.getElementById('closeModal').onclick = closeModal;
-modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+document.getElementById('closeModal').onclick = () => modal.classList.remove('show');
+modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('show'); });
 document.getElementById('year').textContent = new Date().getFullYear();
 
-async function initDirectory() {
+async function init() {
   try {
     const [catRes, gameRes] = await Promise.all([
       sb.from('categories').select('id, name, slug, sort_order').order('sort_order', { ascending: true }),
       sb.from('games').select('*').eq('is_published', true).order('created_at', { ascending: false })
     ]);
-
     if (catRes.error) throw catRes.error;
     if (gameRes.error) throw gameRes.error;
-
     categories = catRes.data || [];
     games = gameRes.data || [];
-
-    document.getElementById('gameCount').textContent = String(games.length).padStart(2, '0');
-    document.getElementById('categoryCount').textContent = String(categories.length).padStart(2, '0');
-    document.getElementById('directorySub').textContent = 'Browse the latest published games from Supabase.';
-
-    renderFilters();
-    filterAndRender();
+    statusEl.textContent = 'Live from Supabase';
+    renderCatTabs();
+    renderList();
   } catch (err) {
-    document.getElementById('directorySub').textContent = 'Could not load live games right now.';
-    empty.textContent = err.message || 'Failed to connect to Supabase.';
-    empty.style.display = 'block';
+    statusEl.textContent = 'Could not load live games';
+    emptyEl.textContent = err.message || 'Failed to connect to Supabase.';
+    emptyEl.style.display = 'block';
   }
 }
 
-initDirectory();
+init();
 </script>
 </body>
 </html>
